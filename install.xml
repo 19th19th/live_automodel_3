@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<modification>
+  <name>LiveOpencart Автогенерация model</name>
+  <code>live_automodel</code>
+  <version>1.0</version>
+  <author>liveopencart.ru</author>
+  <link>https://liveopencart.ru</link>
+
+  <file path="admin/model/catalog/product.php">
+		<operation>
+			<search><![CDATA[
+$product_id = $this->db->getLastId();
+]]></search>
+
+			<add position="after"><![CDATA[
+			$this->db->query("
+				UPDATE " . DB_PREFIX . "product 
+				SET model = CONCAT(
+					LPAD(manufacturer_id, 3, '0'),
+					'-',
+					LPAD(product_id, 6, '0')
+				)
+				WHERE product_id = " . (int)$product_id . "
+			");
+			]]></add>
+		</operation>
+	</file>
+
+	<file path="admin/controller/catalog/product.php">
+		<operation>
+			<search><![CDATA[
+$this->error['model'] = $this->language->get('error_model');
+]]></search>
+			<add><![CDATA[
+ // Model is no longer required
+			]]></add>
+		</operation>
+	</file>
+
+</modification>
